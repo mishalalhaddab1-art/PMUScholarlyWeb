@@ -1,0 +1,40 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string formType = ViewBag.Type ?? "Standard";
+    string icon = formType == "Grant" ? "bi-cash-coin" : formType == "Award" ? "bi-award" : formType == "Editorial" ? "bi-vector-pen" : "bi-file-earmark-plus";
+}
+
+<div class="container mt-4" style="max-width: 800px;">
+    <a href="/COBAReports" class="btn btn-sm btn-outline-secondary mb-3"><i class="bi bi-arrow-left"></i> Back to Switchboard</a>
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-success text-white fw-bold"><i class="bi @icon"></i> Add New @formType Record</div>
+        <div class="card-body p-4">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+
+            <form method="post" action="/COBADataEntry/NewPublication">
+                <input type="hidden" name="type" value="@formType" />
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Full Title</label>
+                    <textarea name="title" class="form-control" rows="2" required></textarea>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4"><label class="form-label fw-bold">Year</label><input type="number" name="year" class="form-control" required></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">Category</label><input type="text" name="category" class="form-control" value="@formType" readonly></div>
+                    <div class="col-md-4"><label class="form-label fw-bold">DOI / Link</label><input type="text" name="doi" class="form-control"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Full APA Citation</label>
+                    <textarea name="citation" class="form-control" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success mt-2 w-100 fw-bold">Save @formType to Database</button>
+            </form>
+        </div>
+    </div>
+</div>

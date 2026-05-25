@@ -1,0 +1,29 @@
+﻿@model IEnumerable<PMUScholarlyWeb.Models.JournalListItemDto>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div><a href="/COBAReports" class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-arrow-left"></i> Back</a><h2 class="fw-bold"><i class="bi bi-journal-text text-primary"></i> Master COBA Journals</h2></div>
+        <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+    </div>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark"><tr><th>Journal Title</th><th>Publisher</th><th>ABDC</th><th>ISI</th><th>Impact Factor</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr><td class="fw-bold">@item.Journal_Title</td><td>@item.Publisher</td><td><span class="badge bg-secondary">@item.Journal_ABDC_Rank</span></td><td><span class="badge bg-info text-dark">@item.Journal_ISI_Rank</span></td><td class="fw-bold text-success">@item.ImpactFactor</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<style>    @@media print {
+        .btn, nav, footer {
+            display: none !important;
+        }
+    }</style>

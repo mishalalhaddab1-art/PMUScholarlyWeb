@@ -1,0 +1,56 @@
+﻿@model PMUScholarlyWeb.Models.ScholarProfileViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <a href="/" class="btn btn-outline-secondary mb-4"><i class="bi bi-arrow-left"></i> Back to Search</a>
+
+    <div class="card shadow-sm border-0 mb-4 bg-primary text-white">
+        <div class="card-body p-5 text-center">
+            <h1 class="display-4 fw-bold">@Model.FullName</h1>
+            <p class="lead mb-4"><i class="bi bi-building"></i> Department of @Model.Department | <i class="bi bi-envelope"></i> @Model.Email</p>
+
+            <div class="d-flex justify-content-center gap-4">
+                <div class="bg-white text-primary rounded p-3 text-center shadow" style="min-width: 150px;">
+                    <h2 class="fw-bold mb-0">@Model.HIndex</h2>
+                    <span class="text-uppercase small fw-bold">H-Index</span>
+                </div>
+                <div class="bg-white text-primary rounded p-3 text-center shadow" style="min-width: 150px;">
+                    <h2 class="fw-bold mb-0">@Model.Citations</h2>
+                    <span class="text-uppercase small fw-bold">Total Citations</span>
+                </div>
+                <div class="bg-white text-primary rounded p-3 text-center shadow" style="min-width: 150px;">
+                    <h2 class="fw-bold mb-0">@Model.Publications.Count</h2>
+                    <span class="text-uppercase small fw-bold">Publications</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="fw-bold text-dark border-bottom pb-2 mb-4">Scholarly Works</h3>
+
+    @if (Model.Publications.Count == 0)
+    {
+        <div class="alert alert-info text-center">No publications found for this scholar in the database.</div>
+    }
+    else
+    {
+        <div class="list-group shadow-sm">
+            @foreach (var pub in Model.Publications)
+            {
+                <div class="list-group-item list-group-item-action p-4 border-0 border-bottom">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-2 fw-bold text-dark">@pub.Title</h5>
+                        <span class="badge bg-secondary rounded-pill align-self-start" style="font-size: 0.9rem;">@pub.Year</span>
+                    </div>
+                    <p class="mb-1 text-muted"><i class="bi bi-journal-text"></i> @pub.JournalName</p>
+                    @if (!string.IsNullOrEmpty(pub.DOI))
+                    {
+                        <small class="text-primary"><i class="bi bi-link-45deg"></i> <a href="https://doi.org/@pub.DOI" target="_blank">@pub.DOI</a></small>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

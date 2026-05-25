@@ -1,0 +1,335 @@
+﻿@model PMUScholarlyWeb.Models.ReportDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (ViewBag.DbError != null)
+{
+    <div class="alert alert-danger shadow-lg mt-4"><h3 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Database Error</h3><p>@ViewBag.DbError</p></div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+        <h2 class="h3 text-gray-800 fw-bold"><i class="bi bi-bar-chart-fill text-primary"></i> Executive Dashboard</h2>
+        <button class="btn btn-outline-primary" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Print Current Tab</button>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 rounded-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+            <ul class="nav nav-tabs border-bottom flex-wrap" id="dashboardTabs" role="tablist">
+                <li class="nav-item" role="presentation"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#comp" type="button" role="tab">Comparison</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#dept" type="button" role="tab">Trends</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#finance" type="button" role="tab">Finance</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#sjr" type="button" role="tab">SJR</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#isirank" type="button" role="tab">ISI Ranks</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#aacsb" type="button" role="tab">AACSB</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#promo" type="button" role="tab">Promotions</button></li>
+                <li class="nav-item rbac-secure" data-auth="Dean,Chair" role="presentation"><button class="nav-link text-danger" data-bs-toggle="tab" data-bs-target="#risk" type="button" role="tab"><i class="bi bi-shield-exclamation"></i> Risks</button></li>
+                <li class="nav-item rbac-secure" data-auth="Dean" role="presentation"><button class="nav-link text-warning" data-bs-toggle="tab" data-bs-target="#audit" type="button" role="tab"><i class="bi bi-database-exclamation"></i> Audit</button></li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4 tab-content bg-white">
+
+            <div class="tab-pane fade show active" id="comp" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <h5 class="text-center text-secondary mb-3 fw-bold">Department Performance Comparison</h5>
+                        <div style="position: relative; height:300px; width:100%"><canvas id="barChart"></canvas></div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between mb-2">
+                            <input type="text" class="form-control form-control-sm w-25 search-input" placeholder="Search table..." onkeyup="searchTable(this, 'compTable')">
+                            <button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('compTable', 'Comparison.csv')">CSV Export</button>
+                        </div>
+                        <table class="table table-hover border" id="compTable">
+                            <thead class="table-dark"><tr><th>Department</th><th>Active Faculty</th><th>Total Citations</th><th>Total Papers</th><th>Avg Impact Factor</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in Model.DepartmentComparisons)
+                                {
+                                    <tr data-dept="@item.Department"><td><span class="badge bg-secondary">@item.Department</span></td><td>@item.TotalFaculty</td><td class="text-primary fw-bold">@item.TotalCitations</td><td class="fw-bold">@item.TotalPublications</td><td class="text-success fw-bold">@item.AvgImpactFactor</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="finance" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <h5 class="text-center text-secondary mb-3 fw-bold">Research Funding Sources by Department</h5>
+                        <div style="position: relative; height:300px; width:100%"><canvas id="financeChart"></canvas></div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between mb-2">
+                            <input type="text" class="form-control form-control-sm w-25 search-input" placeholder="Search table..." onkeyup="searchTable(this, 'finTable')">
+                            <button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('finTable', 'Finance.csv')">CSV Export</button>
+                        </div>
+                        <table class="table table-hover border" id="finTable">
+                            <thead class="table-light"><tr><th>Department</th><th>University Funded</th><th>Author Funded</th><th>Other Funding</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in Model.DepartmentFinances)
+                                {
+                                    <tr data-dept="@item.Department"><td><span class="badge bg-secondary">@item.Department</span></td><td class="text-primary fw-bold">@item.FinancedByUni</td><td>@item.FinancedByAuthor</td><td class="text-muted">@item.FinancedByOther</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="dept" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <h5 class="text-center text-secondary mb-3 fw-bold">Total Publications (Year-over-Year)</h5>
+                        <div style="position: relative; height:300px; width:100%"><canvas id="yoyChart"></canvas></div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between mb-3 bg-light p-2 border rounded">
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-control form-control-sm search-input" placeholder="Search table..." onkeyup="searchTable(this, 'deptTable')">
+                                <select id="trendYearFilter" class="form-select form-select-sm" onchange="filterTrends()"><option value="All">All Years</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select>
+                                <select id="trendDeptFilter" class="form-select form-select-sm" onchange="filterTrends()"><option value="All">All Departments</option><option value="MIS">MIS</option><option value="ACC">ACC</option><option value="FIN">FIN</option></select>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('deptTable', 'Trends.csv')">CSV</button>
+                        </div>
+                        <table class="table table-hover border" id="deptTable">
+                            <thead class="table-light"><tr><th>Department</th><th>Year</th><th>Total Publications</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in Model.DepartmentProductivities)
+                                {
+                                    <tr data-dept="@item.Department" data-year="@item.PublishYear"><td><span class="badge bg-secondary">@item.Department</span></td><td>@item.PublishYear</td><td><span class="badge bg-primary rounded-pill">@item.Publications</span></td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="sjr" role="tabpanel">
+                <div class="d-flex justify-content-between mb-3 bg-light p-2 border rounded">
+                    <div class="d-flex gap-2">
+                        <input type="text" class="form-control form-control-sm search-input" placeholder="Search title or journal..." onkeyup="searchTable(this, 'sjrTable')">
+                        <select id="sjrYearFilter" class="form-select form-select-sm" onchange="filterSjr()"><option value="All">All Years</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('sjrTable', 'SJR_Scores.csv')">CSV</button>
+                </div>
+                <table class="table table-hover border" id="sjrTable">
+                    <thead class="table-light"><tr><th>Title</th><th>Year</th><th>Journal</th><th>SJR Score</th></tr></thead>
+                    <tbody>@foreach (var item in Model.SjrReports) {
+                        <tr data-dept="@item.Department" data-year="@item.PublishYear"><td class="small">@item.Title</td><td>@item.PublishYear</td><td class="small text-muted">@item.JournalTitle</td><td class="text-primary fw-bold">@item.SjrScore</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tab-pane fade" id="isirank" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2"><input type="text" class="form-control form-control-sm w-25 search-input" placeholder="Search..." onkeyup="searchTable(this, 'isiRankTable')"><button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('isiRankTable', 'ISI_Ranks.csv')">CSV</button></div>
+            <table class="table table-hover border" id="isiRankTable"><thead class="table-light"><tr><th>Title</th><th>Year</th><th>Journal</th><th>ISI Rank</th></tr></thead><tbody>@foreach (var item in Model.IsiRankReports) {
+                <tr data-dept="@item.Department"><td class="small">@item.Title</td><td>@item.PublishYear</td><td class="small text-muted">@item.JournalTitle</td><td><span class="badge bg-info text-dark">@item.IsiRank</span></td></tr>
+            }
+        </tbody></table>
+    </div>
+
+    <div class="tab-pane fade" id="aacsb" role="tabpanel">
+        <div class="d-flex justify-content-between mb-2"><input type="text" class="form-control form-control-sm w-25 search-input" placeholder="Search..." onkeyup="searchTable(this, 'aacsbTable')"><button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('aacsbTable', 'AACSB.csv')">CSV</button></div>
+        <table class="table table-hover border" id="aacsbTable"><thead class="table-light"><tr><th>Dept</th><th>Rank Name</th><th>Publications</th><th>Faculty</th></tr></thead><tbody>@foreach (var item in Model.AacsbTrackers) {
+            <tr data-dept="@item.Department"><td>@item.Department</td><td class="fw-bold">@item.RankName</td><td>@item.TotalPublications</td><td>@item.ActiveFaculty</td></tr>
+        }
+    </tbody></table>
+</div>
+
+<div class="tab-pane fade" id="promo" role="tabpanel">
+    <div class="d-flex justify-content-between mb-2"><input type="text" class="form-control form-control-sm w-25 search-input" placeholder="Search..." onkeyup="searchTable(this, 'promoTable')"><button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('promoTable', 'Promotions.csv')">CSV</button></div>
+    <table class="table table-hover border" id="promoTable"><thead class="table-light"><tr><th>Dept</th><th>Faculty</th><th>Email</th><th>H-Index</th><th>Citations</th><th>Papers</th></tr></thead><tbody>@foreach (var item in Model.FacultyPromotions) {
+        <tr data-dept="@item.Department"><td>@item.Department</td><td class="fw-bold">@item.FacultyName</td><td>@item.Email</td><td>@item.HIndex</td><td class="text-primary fw-bold">@item.Citations</td><td>@item.TotalPapers</td></tr>
+    }
+</tbody></table>
+</div>
+
+<div class="tab-pane fade rbac-secure" data-auth="Dean,Chair" id="risk" role="tabpanel">
+    <div class="d-flex justify-content-between mb-2"><input type="text" class="form-control form-control-sm w-25 search-input" placeholder="Search..." onkeyup="searchTable(this, 'riskTable')"><button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('riskTable', 'Risks.csv')">CSV</button></div>
+    <table class="table table-striped border" id="riskTable"><thead class="table-danger"><tr><th>Faculty</th><th>Flagged Title</th><th>Journal Name</th></tr></thead><tbody>@foreach (var item in Model.PredatoryRisks) {
+        <tr data-dept="@item.Department"><td class="fw-bold text-danger">@item.FacultyName</td><td class="small">@item.Title</td><td class="small">@item.JournalTitle</td></tr>
+    }
+</tbody></table>
+</div>
+
+<div class="tab-pane fade rbac-secure" data-auth="Dean" id="audit" role="tabpanel">
+    <div class="d-flex justify-content-between mb-2"><input type="text" class="form-control form-control-sm w-25 search-input" placeholder="Search..." onkeyup="searchTable(this, 'auditTable')"><button type="button" class="btn btn-sm btn-success" onclick="exportTableToCSV('auditTable', 'Audit.csv')">CSV</button></div>
+    <table class="table table-striped border" id="auditTable"><thead class="table-warning"><tr><th>Publication Title</th><th>Quality Issue</th></tr></thead><tbody>@foreach (var item in Model.DataQualityAudits) {
+        <tr data-dept="@item.Department"><td class="small">@item.Title</td><td><span class="badge bg-warning text-dark">@item.QualityIssue</span></td></tr>
+    }
+</tbody></table>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // --- GLOBAL SEARCH ENGINE ---
+    function searchTable(input, tableId) {
+    let filter = input.value.toLowerCase();
+    let rows = document.querySelectorAll(`#${tableId} tbody tr:not(.rbac-filtered)`);
+    rows.forEach(row => { row.style.display = row.innerText.toLowerCase().includes(filter) ? '' : 'none'; });
+    }
+
+    // --- CSV EXPORTER ---
+    function exportTableToCSV(tableId, filename) {
+    let csv = [];
+    let rows = document.querySelectorAll(`#${tableId} tr:not([style*="display: none"]):not(.rbac-filtered)`);
+    for (let i = 0; i < rows.length; i++) {
+    let row = [], cols = rows[i].querySelectorAll("td, th");
+    for (let j = 0; j < cols.length; j++) row.push('"' + cols[j].textContent.trim().replace(/"/g, '""') + '"');
+    csv.push(row.join(","));
+    }
+    let a = document.createElement("a"); a.href = window.URL.createObjectURL(new Blob([csv.join("\n")], { type: "text/csv" }));
+    a.download = filename; a.click();
+    }
+
+    // --- TAB SPECIFIC FILTERS ---
+    function filterTrends() {
+    let year = document.getElementById('trendYearFilter').value;
+    let dept = document.getElementById('trendDeptFilter').value;
+    document.querySelectorAll('#deptTable tbody tr:not(.rbac-filtered)').forEach(row => {
+    let yMatch = year === 'All' || row.getAttribute('data-year') === year;
+
+    let rDept = row.getAttribute('data-dept');
+    let dMatch = dept === 'All' || (rDept && rDept.includes(dept));
+
+    row.style.display = (yMatch && dMatch) ? '' : 'none';
+    });
+    }
+    function filterSjr() {
+    let year = document.getElementById('sjrYearFilter').value;
+    document.querySelectorAll('#sjrTable tbody tr:not(.rbac-filtered)').forEach(row => {
+    row.style.display = (year === 'All' || row.getAttribute('data-year') === year) ? '' : 'none';
+    });
+    }
+
+    // --- DYNAMIC CHART ENGINE ---
+    var rawTrendData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DepartmentProductivities));
+    var rawCompData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DepartmentComparisons));
+    var rawFinData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DepartmentFinances));
+    var c1, c2, c3;
+
+    function renderCharts(role) {
+    try {
+    let isChair = role === 'Chair';
+    let tData = isChair ? rawTrendData.filter(d => d && d.Department && d.Department.includes('MIS')) : rawTrendData;
+    let cData = isChair ? rawCompData.filter(d => d && d.Department && d.Department.includes('MIS')) : rawCompData;
+    let fData = isChair ? rawFinData.filter(d => d && d.Department && d.Department.includes('MIS')) : rawFinData;
+
+    var yearlyTotals = {};
+    tData.forEach(function(item) {
+    if(item && item.PublishYear) {
+    if(!yearlyTotals[item.PublishYear]) yearlyTotals[item.PublishYear] = 0;
+    yearlyTotals[item.PublishYear] += item.Publications;
+    }
+    });
+    var tLabels = Object.keys(yearlyTotals).sort();
+    var tPoints = tLabels.map(y => yearlyTotals[y]);
+
+    if(c1) c1.destroy();
+    c1 = new Chart(document.getElementById('yoyChart').getContext('2d'), {
+    type: 'line', data: { labels: tLabels, datasets: [{ label: 'Publications', data: tPoints, borderColor: '#0984e3', backgroundColor: 'rgba(9, 132, 227, 0.1)', borderWidth: 4, pointBackgroundColor: '#e1b12c', fill: true }]}, options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    if(c2) c2.destroy();
+    c2 = new Chart(document.getElementById('barChart').getContext('2d'), {
+    type: 'bar', data: { labels: cData.map(d => d.Department), datasets: [{ label: 'Total Publications', data: cData.map(d => d.TotalPublications), backgroundColor: '#2f3640', borderRadius: 5 }]}, options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    if(c3) c3.destroy();
+    c3 = new Chart(document.getElementById('financeChart').getContext('2d'), {
+    type: 'bar', data: { labels: fData.map(d => d.Department), datasets: [{ label: 'Uni Funded', data: fData.map(d => d.FinancedByUni), backgroundColor: '#0984e3' }, { label: 'Author Funded', data: fData.map(d => d.FinancedByAuthor), backgroundColor: '#e1b12c' }, { label: 'Other', data: fData.map(d => d.FinancedByOther), backgroundColor: '#b2bec3' }]},
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+    } catch (err) {
+    console.error("Chart Rendering Error: ", err);
+    }
+    }
+
+    // Safely listen for RBAC changes to redraw charts
+    document.addEventListener('RoleChanged', function(e) {
+    renderCharts(e.detail);
+    filterTrends();
+    filterSjr();
+    });
+
+    // Trigger Chart Resize when a user clicks a Tab (fixes grey/invisible charts)
+    document.addEventListener("DOMContentLoaded", function() {
+    var tabEls = document.querySelectorAll('button[data-bs-toggle="tab"]');
+    tabEls.forEach(function(tabEl) {
+    tabEl.addEventListener('shown.bs.tab', function (event) {
+    if (c1) c1.resize();
+    if (c2) c2.resize();
+    if (c3) c3.resize();
+    });
+    });
+    });
+</script>
+    <style>
+        /* --- BULLETPROOF PRINT LOGIC --- */
+        @@media print {
+        /* 1. Set the page background to white to save ink */
+        body {
+        background-color: white !important;
+        }
+        /* 2. Hide all unnecessary UI elements (Navbars, buttons, footers, search bars) */
+        nav, footer, .btn, .search-input, select, .card-header, #dashboardTabs {
+        display: none !important;
+        }
+        /* 3. Strip the borders and shadows from the main container */
+        .card {
+        border: none !important;
+        box-shadow: none !important;
+        }
+
+        .card-body {
+        padding: 0 !important;
+        }
+        /* 4. Hide all inactive tabs completely */
+        .tab-content > .tab-pane:not(.active) {
+        display: none !important;
+        }
+        /* 5. Force the active tab to display in normal block flow */
+        .tab-content > .active {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        position: relative !important; /* Reset position so it flows normally */
+        width: 100% !important;
+        }
+        /* 6. Ensure Charts render properly on paper */
+        canvas {
+        min-height: 300px !important;
+        max-width: 100% !important;
+        page-break-inside: avoid; /* Prevent charts from splitting across two pages */
+        }
+        /* 7. Ensure tables break cleanly across pages without cutting text in half */
+        table {
+        page-break-inside: auto;
+        }
+
+        tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+        }
+
+        thead {
+        display: table-header-group; /* Repeats table headers on new pages */
+        }
+
+        tfoot {
+        display: table-footer-group;
+        }
+        /* 8. Make sure Bootstrap prints background colors (like table headers and badges) */
+        * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        }
+        }
+    </style>
+}

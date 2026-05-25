@@ -1,0 +1,96 @@
+﻿@model IEnumerable<PMUScholarlyWeb.Models.FacultyPublicationDto>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <a href="/COBAReports/ChooseFaculty" class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-arrow-left"></i> Change Faculty</a>
+            <h2 class="fw-bold text-dark m-0"><span class="badge bg-danger">@ViewBag.FacultyName</span> Publication Portfolio</h2>
+        </div>
+        <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print Portfolio</button>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">No publications found for this scholar.</div>
+    }
+
+    <div class="list-group shadow-sm">
+        @foreach (var pub in Model)
+        {
+            <div class="list-group-item p-4 border-bottom">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="badge bg-dark me-2">@pub.Department</span>
+                        <span class="badge bg-secondary me-2">@pub.PublishYear</span>
+                        @if (!string.IsNullOrEmpty(pub.DOI))
+                        {
+                            <a href="https://doi.org/@pub.DOI" target="_blank" class="text-decoration-none small"><i class="bi bi-link-45deg"></i> @pub.DOI</a>
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3 mt-3 p-2 bg-light rounded border">
+                    @if (pub.IsJournal)
+                    {
+                        <span class="badge bg-primary"><i class="bi bi-journal-text"></i> Journal Article</span>
+                    }
+                    @if (pub.IsConference)
+                    {
+                        <span class="badge bg-warning text-dark"><i class="bi bi-mic"></i> Conference Proceeding</span>
+                    }
+                    @if (pub.IsBook)
+                    {
+                        <span class="badge bg-success"><i class="bi bi-book"></i> Book / Chapter</span>
+                    }
+
+                    @if (!string.IsNullOrEmpty(pub.ISIRank))
+                    {
+                        <span class="badge border border-info text-dark">ISI: @pub.ISIRank</span>
+                    }
+                    @if (!string.IsNullOrEmpty(pub.ScopusRank))
+                    {
+                        <span class="badge border border-info text-dark">Scopus: @pub.ScopusRank</span>
+                    }
+                    @if (!string.IsNullOrEmpty(pub.ABDCRank))
+                    {
+                        <span class="badge border border-info text-dark">ABDC: @pub.ABDCRank</span>
+                    }
+                    @if (pub.ImpactFactor.HasValue)
+                    {
+                        <span class="badge bg-success">IF: @pub.ImpactFactor</span>
+                    }
+                </div>
+
+                <p class="mb-0 fs-6 fst-italic text-dark lh-base" style="font-family: 'Times New Roman', Times, serif;">
+                    @pub.APACitation
+                </p>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    @@media print {
+        body {
+            background: white;
+        }
+
+        .navbar, .btn {
+            display: none !important;
+        }
+
+        .list-group-item {
+            page-break-inside: avoid;
+            border: none !important;
+            border-bottom: 1px solid #ddd !important;
+        }
+
+        .bg-light {
+            background-color: transparent !important;
+            border: none !important;
+        }
+    }
+</style>

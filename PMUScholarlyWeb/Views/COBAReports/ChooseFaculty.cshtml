@@ -1,0 +1,25 @@
+﻿@model IEnumerable<PMUScholarlyWeb.Models.PMUFacultyDto>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-dark text-white fw-bold"><i class="bi bi-funnel"></i> Report Parameter Required</div>
+        <div class="card-body p-4">
+            <label class="form-label fw-bold">Select Faculty Member:</label>
+            <form action="/COBAReports/PublicationsForFaculty" method="get">
+                <select name="id" class="form-select form-select-lg mb-4 shadow-sm">
+                    @foreach (var fac in Model)
+                    {
+                        <option value="@fac.Scholar_ID">@fac.LastName, @fac.FirstName (@fac.Department)</option>
+                    }
+                </select>
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="/COBAReports" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Run Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
